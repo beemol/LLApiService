@@ -43,13 +43,13 @@ public class LLApiService<Output> {
         // 2. Execute network call
         let (data, response) = try await networkService.send(request: request)
         
-        // 3. Check HTTP status code
+        // 3. Check for application-level errors (even with HTTP 200)
+        try errorDetector?.detectError(data: data, response: response)
+        
+        // 4. Check HTTP status code
         if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
             throw LLAPIError.httpError(httpResponse)
         }
-        
-        // 4. Check for application-level errors (even with HTTP 200)
-        try errorDetector?.detectError(data: data, response: response)
 
         // 5. Parse response
         return try self.parseClosure(data)
