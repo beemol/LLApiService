@@ -3,8 +3,8 @@ import Foundation
 
 @testable import LLApiService
 
+@MainActor
 struct LLApiServiceTests {
-
     @Test
     func given_badRequestDataa_and_badNetwork_expect_toStop_withInvalidRequest() async throws {
         let service = LLApiService(requestBuilder: MockLLAPIRequestBuilder(shouldThrow: true),
@@ -95,7 +95,7 @@ struct LLApiServiceTests {
 
 
 // Mocks
-class MockNetworkService: LLNetworkServiceProtocol {
+final class MockNetworkService: LLNetworkServiceProtocol {
     let shouldThrow: Bool
     let httpResponse: HTTPURLResponse?
     
@@ -122,7 +122,7 @@ class MockNetworkService: LLNetworkServiceProtocol {
     }
 }
 
-class MockLLAPIRequestBuilder: LLAPIRequestBuilder {
+final class MockLLAPIRequestBuilder: LLAPIRequestBuilder {
     let shouldThrow: Bool
     
     init(shouldThrow: Bool) {
@@ -137,7 +137,7 @@ class MockLLAPIRequestBuilder: LLAPIRequestBuilder {
     }
 }
 
-class MockLLDomainErrorDetector: LLDomainErrorDetector {
+final class MockLLDomainErrorDetector: LLDomainErrorDetector, @unchecked Sendable {
     var shouldDetectError: Bool = false
     
     func detectError(data: Data, response: URLResponse) throws {
