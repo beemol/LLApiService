@@ -10,13 +10,21 @@ import Foundation
 import FoundationNetworking
 #endif
 
+#if canImport(FoundationNetworking)
+extension URLSession: URLSessionProtocol {
+    public func data(for request: URLRequest) async throws -> (Data, URLResponse) {
+        try await self.data(for: request, delegate: nil)
+    }
+}
+#else
+@available(iOS 13.0.0, macOS 10.15, *)
+extension URLSession: URLSessionProtocol {}
+#endif
+
 @available(iOS 13.0.0, macOS 10.15, *)
 public protocol URLSessionProtocol: Sendable {
     func data(for request: URLRequest) async throws -> (Data, URLResponse)
 }
-
-@available(iOS 13.0.0, macOS 10.15, *)
-extension URLSession: URLSessionProtocol {}
 
 @available(iOS 13.0.0, macOS 10.15, *)
 public protocol LLNetworkServiceProtocol: Sendable {
